@@ -3,7 +3,7 @@ from pydantic import BaseModel
 
 from ai import assistant
 
-# schemas
+# Schemas
 class RequestSchema(BaseModel):
     input: str
 

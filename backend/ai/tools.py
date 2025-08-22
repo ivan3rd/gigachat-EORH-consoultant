@@ -4,20 +4,11 @@ import logging
 
 from langchain.tools import tool
 
-# Достаём всю информацию из статей, которую удалось спарсить с предоставленных
-# ссылок на сайт компании
 
 logger = logging.getLogger('uvicorn.error')
 
 documents = []
 file_path = f'{os.path.dirname(__file__)}/utils/documents.json'
-
-# if not os.path.isfile(file_path):
-    # logger.info(f"{file_path} не найден. Это может привести к ошибкам в поведении модели")
-
-# else:
-    # with open(file_path) as file:
-        # documents = json.loads(file.read())
 
 with open(file_path) as file:
     documents = json.loads(file.read())
@@ -38,7 +29,6 @@ def get_all_hiperlinks():
     """
     logger.info("\033[92m" + 'get_all_hiperlinks().' + "\033[0m")
 
-    # urls = [{'title':doc['title'], 'source': doc['source']} for doc in documents]
     urls = ', '.join([f"{doc['title']}[{doc['source']}]" for doc in documents])
     return urls
 
@@ -100,6 +90,3 @@ def get_titles_of_document_based_on_word(word: str) -> list:
 
 
 agent_tools = [get_all_hiperlinks, get_titles_of_document_based_on_word]
-# agent_tools = [get_all_hiperlinks, get_document_info, get_titles_of_document_based_on_word]
-# agent_tools = [get_document_info, get_titles_of_document_based_on_word]
-# agent_tools = []
