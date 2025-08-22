@@ -1,0 +1,8 @@
+watchfiles
+uvicorn
+fastapi==0.115.12
+load_dotenv
+langchain-gigachat
+langgraph
+langchain-community
+

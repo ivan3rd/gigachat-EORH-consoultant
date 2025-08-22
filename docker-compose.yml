@@ -1,0 +1,21 @@
+networks:
+  sd-network:
+    name: gigachat-network
+
+services:
+  backend:
+    restart: always
+    container_name: backend_cont
+    build:
+      context: ./backend
+      dockerfile: ./Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/:/backend
+    environment:
+      GIGACHAT_AUTH_KEY: '${GIGACHAT_AUTH_KEY}'
+      GIGACHAT_MODEL: '${GIGACHAT_MODEL}'
+      SESSION_KEY: '${SESSION_KEY}'
+    networks:
+      - sd-network

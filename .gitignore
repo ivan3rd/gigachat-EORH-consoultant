@@ -1,0 +1,7 @@
+.venv*
+*__pycache__*
+.pytest_cache*
+backend/sentiment_determire_model*
+reviews.db
+.env
+

@@ -1,0 +1,51 @@
+import os
+import json
+import time
+
+from dotenv import load_dotenv
+from langchain_gigachat.chat_models import GigaChat
+from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_gigachat.embeddings.gigachat import GigaChatEmbeddings
+from langchain.tools import tool
+from langgraph.prebuilt import create_react_agent
+from langgraph.checkpoint.memory import MemorySaver
+
+load_dotenv()
+GIGACHAT_AUTH_KEY = os.getenv('GIGACHAT_AUTH_KEY')
+GIGACHAT_MODEL = os.getenv('GIGACHAT_MODEL', 'GigaChat')
+SESSION_KEY = os.getenv('SESSION_KEY', 'KeitA+')
+
+
+model = GigaChat(
+    credentials=GIGACHAT_AUTH_KEY,
+    scope="GIGACHAT_API_PERS",
+    model="GigaChat",
+    verify_ssl_certs=False,
+)
+system_prompt = "Ты бот-консультант. Тебя будут спрашивать о том, что может порекомендовать компания EORA, как разработчик ИИ решений, а так же был ли у них опыт в какой-либо сфере. Твоя задача - ответить на вопросы и предоставить ссылки, на соответствующие ресурсы."
+# system_prompt += "Желательно, когда ты упоминаешь какую-то тему, то представлять её в виде 'Голосовые ассистенты и навыки для умных устройств [1]' где [1] - активная гиперссылка."
+
+documents = []
+
+with open('../doc/documents.json') as file:
+    documents = json.loads(file.read())
+
+agent = create_react_agent(
+    model,
+    tools=tools,
+    # checkpointer=MemorySaver(),
+    prompt=system_prompt
+)
+
+def chat(thread_id: str):
+    config = {"configurable": {"thread_id": thread_id}}
+    while(True):
+        rq = input("\nHuman: ")
+        print("User: ", rq)
+        if rq == "":
+            break
+        resp = agent.invoke({"messages": [("user", rq)]}, config=config)
+        print("Assistant: ", resp["messages"][-1].content)
+        time.sleep(1)
+
+chat(SESSION_KEY)
